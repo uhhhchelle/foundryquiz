@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>What Kind of Mum Is Your Mum?</title>
+<meta property="og:title" content="What Kind of Mum Is Your Mum?">
+<meta property="og:description" content="A 90-second quiz to decode your mum's personality.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/quiz.html">
+<meta property="og:image" content="/og-quiz.png">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FDF8F0;
+    --warm-brown: #8B6F5E;
+    --deep-brown: #5C4033;
+    --soft-pink: #F2D4D7;
+    --blush: #E8B4B8;
+    --sage: #C5CFC0;
+    --sage-dark: #8FA889;
+    --lavender: #D4C5E2;
+    --coral: #E8917A;
+    --sunshine: #F5D67B;
+    --text: #3D2E24;
+    --text-light: #7A6B62;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    position: relative;
+  }
+
+  .petal-bg {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .petal-bg::before, .petal-bg::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.15;
+  }
+  .petal-bg::before {
+    width: 300px; height: 300px;
+    background: var(--soft-pink);
+    top: -80px; right: -100px;
+    filter: blur(60px);
+  }
+  .petal-bg::after {
+    width: 250px; height: 250px;
+    background: var(--sage);
+    bottom: -60px; left: -80px;
+    filter: blur(50px);
+  }
+
+  .content {
+    position: relative;
+    z-index: 1;
+    padding: 2rem 1.5rem;
+  }
+
+  /* ─── Start screen ─── */
+  .start-screen {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 48px - 4rem);
+    animation: fadeUp 0.8s ease;
+  }
+  .start-hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .start-screen .smolletters-footer {
+    margin-top: 2rem;
+  }
+
+  .start-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1.5rem;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .start-screen h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--deep-brown);
+    margin-bottom: 0.75rem;
+  }
+
+  .start-screen h1 em {
+    font-style: italic;
+    color: var(--coral);
+  }
+
+  .start-screen p {
+    color: var(--text-light);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    max-width: 280px;
+    margin-bottom: 2.5rem;
+  }
+
+  .start-screen .start-hint {
+    color: var(--text-light);
+    font-size: 0.75rem;
+    margin-top: 1.5rem;
+    opacity: 0.5;
+  }
+
+  .btn-start {
+    background: var(--deep-brown);
+    color: var(--cream);
+    border: none;
+    padding: 1rem 3rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(92,64,51,0.2);
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(92,64,51,0.3); }
+  .btn-start:active { transform: translateY(0); }
+
+  /* ─── Progress ─── */
+  .progress-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 2rem;
+    padding: 0 0.5rem;
+  }
+  .progress-dot {
+    flex: 1;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(139,111,94,0.15);
+    transition: background 0.4s ease;
+  }
+  .progress-dot.active { background: var(--warm-brown); }
+  .progress-dot.done { background: var(--sage-dark); }
+
+  /* ─── Question screen ─── */
+  .question-screen { animation: fadeUp 0.5s ease; }
+
+  .q-number {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 0.75rem;
+  }
+
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--deep-brown);
+    margin-bottom: 2rem;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .option-btn {
+    background: white;
+    border: 1.5px solid rgba(139,111,94,0.15);
+    border-radius: 16px;
+    padding: 1.1rem 1.25rem;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .option-btn:hover {
+    border-color: var(--warm-brown);
+    background: rgba(139,111,94,0.04);
+    transform: translateX(4px);
+  }
+  .option-btn:active { transform: translateX(2px); }
+  .option-btn .emoji {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    width: 2rem;
+    text-align: center;
+  }
+
+  /* ─── Result screen ─── */
+  .result-screen {
+    text-align: center;
+    animation: fadeUp 0.6s ease;
+    padding-bottom: 2rem;
+  }
+
+  .result-badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 1rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid rgba(139,111,94,0.2);
+    border-radius: 100px;
+  }
+
+  .result-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .result-subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--text-light);
+    margin-bottom: 1.5rem;
+  }
+
+  .result-description {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--text);
+    max-width: 360px;
+    margin: 0 auto 2.5rem;
+  }
+
+  /* Share section */
+  .share-section {
+    margin-bottom: 2.5rem;
+  }
+  .share-prompt {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+  .share-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.6rem 1.2rem;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-decoration: none;
+    border: 1.5px solid rgba(139,111,94,0.2);
+    background: white;
+    color: var(--text);
+  }
+  .share-btn:hover {
+    border-color: var(--warm-brown);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 10px rgba(92,64,51,0.1);
+  }
+  .share-btn.copied {
+    background: var(--sage);
+    border-color: var(--sage-dark);
+    color: white;
+  }
+
+  /* Retake buttons */
+  .retake-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .btn-restart {
+    background: none;
+    border: 1.5px solid var(--warm-brown);
+    color: var(--warm-brown);
+    padding: 0.7rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .btn-restart:hover {
+    background: var(--deep-brown);
+    border-color: var(--deep-brown);
+    color: var(--cream);
+  }
+  .retake-hint {
+    font-size: 0.72rem;
+    color: var(--text-light);
+    opacity: 0.6;
+  }
+
+  .smolletters-footer {
+    text-align: center;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(139,111,94,0.1);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--text-light);
+    line-height: 1.8;
+  }
+  .smolletters-footer a {
+    color: var(--warm-brown);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .smolletters-footer .ig {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.2rem;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── Result type accents ─── */
+  .theme-nurturer    .result-title { color: #C27085; }
+  .theme-bold        .result-title { color: #D4724A; }
+  .theme-dreamer     .result-title { color: #9B85AC; }
+  .theme-free-spirit .result-title { color: #C4963A; }
+  .theme-tiger       .result-title { color: #C9463D; }
+  .theme-hustler     .result-title { color: #5B8C6F; }
+  .theme-social      .result-title { color: #D67B9A; }
+</style>
+</head>
+<body>
+  <div style="position:fixed; top:0; left:0; right:0; z-index:200; padding:0.8rem 1.5rem; background:rgba(253,248,240,0.92); backdrop-filter:blur(10px); border-bottom:1px solid rgba(139,111,94,0.12); display:flex; align-items:center; justify-content:space-between;">
+    <a href="index.html" style="font-family:'DM Sans',sans-serif; font-size:0.85rem; color:#7a5c44; text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem;">← smol letters</a>
+    <span style="font-family:'DM Sans',sans-serif; font-size:0.8rem; color:#7a5c44; letter-spacing:0.08em;">what kind of mum is your mum?</span>
+  </div>
+  <div style="height:48px;"></div>
+
+
+<div class="petal-bg"></div>
+
+<div class="app">
+  <div class="content" id="app"></div>
+</div>
+
+<script>
+const INSTAGRAM_URL = "https://instagram.com/smolletters";
+const INSTAGRAM_HANDLE = "@smolletters";
+
+const questions = [
+  {
+    text: "Sunday morning. Your mum is most likely...",
+    options: [
+      { emoji: "🍳", text: "Already back from wet market, kitchen smells like something she's been making since 7am", type: "nurturer" },
+      { emoji: "📰", text: "Quiet with her kopi-o and the Sunday papers, leaving everyone alone", type: "dreamer" },
+      { emoji: "📋", text: "Asking when you're leaving the house and have you vacuumed your room", type: "tiger" },
+      { emoji: "📦", text: "Packing parcels for her customers — Carousell pickup at noon", type: "hustler" },
+      { emoji: "☕", text: "At the kopitiam with her friends, fourth round of teh, third gossip cycle", type: "social" }
+    ]
+  },
+  {
+    text: "You just got a promotion. Your mum's first response?",
+    options: [
+      { emoji: "🥹", text: "\"Aiyo so good — but you ate dinner already or not?\"", type: "nurturer" },
+      { emoji: "🔥", text: "\"YES! I always knew you could do it!\"", type: "bold" },
+      { emoji: "📈", text: "\"Good. So when's the next one?\"", type: "tiger" },
+      { emoji: "💰", text: "\"Got bonus right? Help me invest a bit lah\"", type: "hustler" },
+      { emoji: "📢", text: "Already telling Auntie Lim, your godma, and the whole family chat", type: "social" }
+    ]
+  },
+  {
+    text: "It's CNY at uncle's place. Where's your mum?",
+    options: [
+      { emoji: "🍱", text: "In the kitchen making sure there's enough food for everyone", type: "nurturer" },
+      { emoji: "🎤", text: "Centre of the room telling a story — everyone's listening", type: "bold" },
+      { emoji: "🌿", text: "On the balcony having a real 1-on-1 with someone", type: "dreamer" },
+      { emoji: "🛍️", text: "Showing Auntie her new product range — \"I bring sample for you\"", type: "hustler" },
+      { emoji: "🤝", text: "Working the room — knows every kid's exam results, every uncle's hospital update", type: "social" }
+    ]
+  },
+  {
+    text: "Your mum's phone battery is at 5%. She uses it to:",
+    options: [
+      { emoji: "📞", text: "Call you to check if you got home safe", type: "nurturer" },
+      { emoji: "🚕", text: "Book a Grab — she has places to be", type: "bold" },
+      { emoji: "🤳", text: "Send one last meme to the family group chat", type: "free-spirit" },
+      { emoji: "📝", text: "Screenshot something important before it dies", type: "tiger" },
+      { emoji: "💵", text: "Confirm one more PayNow transaction", type: "hustler" }
+    ]
+  },
+  {
+    text: "What's mum's stance on the aircon?",
+    options: [
+      { emoji: "💨", text: "\"On lah, why so stuffy — 22 degrees, don't argue\"", type: "bold" },
+      { emoji: "🪟", text: "Opens the window first — prefers natural breeze and quiet", type: "dreamer" },
+      { emoji: "🏞️", text: "\"Why on aircon — go sit at void deck got wind!\"", type: "free-spirit" },
+      { emoji: "💸", text: "\"PUB bill come you pay ah? 26 only.\"", type: "tiger" },
+      { emoji: "📊", text: "Has done the math — inverter unit, off-peak timer, knows the rebate scheme", type: "hustler" }
+    ]
+  },
+  {
+    text: "What's in mum's handbag?",
+    options: [
+      { emoji: "🩹", text: "Tissue packet, plasters, mints, Panadol — full emergency kit", type: "nurturer" },
+      { emoji: "📖", text: "A small notebook, a book, lip balm, a folded note from years ago", type: "dreamer" },
+      { emoji: "🍬", text: "Random snacks, a stray earring, a receipt for something she forgot she bought", type: "free-spirit" },
+      { emoji: "📋", text: "Everything compartmentalised — keys here, cards there, a list tucked inside", type: "tiger" },
+      { emoji: "💄", text: "Two lipsticks, mints to offer around, perfume rollerball", type: "social" }
+    ]
+  },
+  {
+    text: "You're at NTUC with your mum. What's she doing?",
+    options: [
+      { emoji: "🥬", text: "Picking the best vegetables, already planning the week's meals", type: "nurturer" },
+      { emoji: "📣", text: "\"This one not nice — where's the new batch?\"", type: "bold" },
+      { emoji: "🎁", text: "Has 3 things in the basket she didn't plan to buy because \"got promotion\"", type: "free-spirit" },
+      { emoji: "🏷️", text: "Stacking the FairPrice rebate, credit card cashback, AND senior discount", type: "hustler" },
+      { emoji: "💁", text: "Bumped into 2 friends — you've now been there 45 minutes", type: "social" }
+    ]
+  },
+  {
+    text: "Your mum in the family WhatsApp chat is...",
+    options: [
+      { emoji: "🌅", text: "Sending \"good morning\" images with bible / buddha / inspirational quotes daily", type: "nurturer" },
+      { emoji: "🔊", text: "Voice notes, all caps, multiple paragraphs at 10pm", type: "bold" },
+      { emoji: "🌙", text: "Quiet mostly, but sends the most thoughtful messages", type: "dreamer" },
+      { emoji: "🎬", text: "TikTok forwards, dancing emojis, \"this one funny LOL\"", type: "free-spirit" },
+      { emoji: "🎂", text: "Birthday reminders, \"Auntie's son wedding next Saturday don't forget\"", type: "social" }
+    ]
+  },
+  {
+    text: "What's your mum's signature advice?",
+    options: [
+      { emoji: "🫶", text: "\"Have you eaten? Drink more water. Rest early ah.\"", type: "nurturer" },
+      { emoji: "⚡", text: "\"Don't think so much. Just go and do it.\"", type: "bold" },
+      { emoji: "🌿", text: "\"Follow your heart. Things will sort themselves out.\"", type: "dreamer" },
+      { emoji: "✨", text: "\"Life's short lah — do what makes you happy!\"", type: "free-spirit" },
+      { emoji: "🎯", text: "\"Work harder. Other people's kids also working hard.\"", type: "tiger" }
+    ]
+  },
+  {
+    text: "At the hawker centre, your mum is...",
+    options: [
+      { emoji: "🥢", text: "\"Eh that stall, not this one. Trust me.\"", type: "bold" },
+      { emoji: "☕", text: "Eating slowly, watching the lunch crowd like it's cinema", type: "dreamer" },
+      { emoji: "📏", text: "\"$5 ah — finish everything, don't waste\"", type: "tiger" },
+      { emoji: "💰", text: "Knows which stall gives the most for the price — that's where we're going", type: "hustler" },
+      { emoji: "👋", text: "Already chatting with the stall auntie, yes she knows her by name", type: "social" }
+    ]
+  }
+];
+
+const results = {
+  nurturer: {
+    icon: "🤍",
+    title: "The Nurturer",
+    subtitle: "\"Steady warmth, always there for the family\"",
+    description: "Your mum is the heart of the family — always making sure everyone's fed, rested, and taken care of. She gives endlessly without asking for anything in return. The kind of love that shows up in cooked meals, packed snacks, and \"have you eaten?\" texts.",
+    theme: "theme-nurturer"
+  },
+  bold: {
+    icon: "🔥",
+    title: "The Bold One",
+    subtitle: "\"Unapologetically bright, impossible to miss\"",
+    description: "Your mum lights up every room. She's decisive, energetic, and probably the one organising everyone's schedule. She doesn't do things halfway — full presence or nothing at all.",
+    theme: "theme-bold"
+  },
+  dreamer: {
+    icon: "🌙",
+    title: "The Dreamer",
+    subtitle: "\"Quietly beautiful, with layers of depth\"",
+    description: "Your mum has a rich inner world. She's thoughtful, intuitive, and probably the one who remembers the little things everyone else forgets. Quietly observant, deeply present — even when she's not saying much.",
+    theme: "theme-dreamer"
+  },
+  "free-spirit": {
+    icon: "✨",
+    title: "The Free Spirit",
+    subtitle: "\"Playful, surprising, one of a kind\"",
+    description: "Your mum keeps life interesting. She's curious, adventurous, and always up for something new. She's the mum who keeps you on your toes — playful in ways your friends' mums could never.",
+    theme: "theme-free-spirit"
+  },
+  tiger: {
+    icon: "🐯",
+    title: "The Tiger Mum",
+    subtitle: "\"Fierce love disguised as high expectations\"",
+    description: "Your mum pushes because she cares — fiercely. Behind every \"study harder\" and \"other people's kids ah\" is a woman who wants the absolute best for you. Her love language is ambition. Strict on the surface, soft underneath.",
+    theme: "theme-tiger"
+  },
+  hustler: {
+    icon: "💼",
+    title: "The Hustler",
+    subtitle: "\"Always brewing, always one step ahead\"",
+    description: "Your mum doesn't sit still. She's always got something brewing — a side hustle, a Carousell listing, a group buy with her kakis. Salary alone is never the plan. Resourceful, sharp with money, and always two steps ahead of the next opportunity.",
+    theme: "theme-hustler"
+  },
+  social: {
+    icon: "💬",
+    title: "The Social Butterfly",
+    subtitle: "\"Knows everyone, holds it all together\"",
+    description: "Your mum's network is unmatched. She knows everyone — Auntie Lim's sister, the kopitiam uncle, your friend from primary school whose mother she still texts. She holds the family and community together through sheer connection. The world feels smaller when she's around.",
+    theme: "theme-social"
+  }
+};
+
+let currentQ = 0;
+let answers = [];
+let started = false;
+
+function getShareText(result) {
+  return `My mum is ${result.title}! ${result.subtitle} ✨ What kind of mum is YOUR mum? Take the quiz:`;
+}
+
+function shareWhatsApp(result) {
+  const text = encodeURIComponent(getShareText(result) + "\n" + window.location.href);
+  window.open(`https://wa.me/?text=${text}`, '_blank');
+}
+
+function shareTelegram(result) {
+  const text = encodeURIComponent(getShareText(result));
+  const url = encodeURIComponent(window.location.href);
+  window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank');
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(window.location.href).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '🔗 Copy link';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+function render() {
+  const app = document.getElementById('app');
+  
+  if (!started) {
+    app.innerHTML = `
+      <div class="start-screen">
+        <div class="start-hero">
+          <div class="start-icon">💌</div>
+          <h1>What kind of mum is <em>your mum</em>?</h1>
+          <p>Take 90 seconds to decode her personality.</p>
+          <button class="btn-start" onclick="startQuiz()">Find out</button>
+          <div class="start-hint">10 questions · no sign-up needed</div>
+        </div>
+        <div class="smolletters-footer">
+          made with love at <a href="index.html">smolletters</a>, for the foundry
+          <br>
+          <a class="ig" href="${INSTAGRAM_URL}" target="_blank">${INSTAGRAM_HANDLE}</a>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (currentQ < questions.length) {
+    const q = questions[currentQ];
+    app.innerHTML = `
+      <div class="question-screen">
+        <div class="progress-bar">
+          ${questions.map((_, i) => `<div class="progress-dot ${i < currentQ ? 'done' : ''} ${i === currentQ ? 'active' : ''}"></div>`).join('')}
+        </div>
+        <div class="q-number">Question ${currentQ + 1} of ${questions.length}</div>
+        <div class="q-text">${q.text}</div>
+        <div class="options">
+          ${q.options.map((opt, i) => `
+            <button class="option-btn" onclick="selectOption('${opt.type}')">
+              <span class="emoji">${opt.emoji}</span>
+              <span>${opt.text}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const counts = {};
+  answers.forEach(a => { counts[a] = (counts[a] || 0) + 1; });
+  const resultType = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+  const result = results[resultType];
+
+  app.innerHTML = `
+    <div class="result-screen ${result.theme}">
+      <div class="result-badge">Your mum's type</div>
+      <div class="result-icon">${result.icon}</div>
+      <div class="result-title">${result.title}</div>
+      <div class="result-subtitle">${result.subtitle}</div>
+      <div class="result-description">${result.description}</div>
+      
+      <div class="share-section">
+        <div class="share-prompt">Send this to your siblings — do they agree? 😂</div>
+        <div class="share-buttons">
+          <button class="share-btn" onclick="shareWhatsApp(results['${resultType}'])">💬 WhatsApp</button>
+          <button class="share-btn" onclick="shareTelegram(results['${resultType}'])">✈️ Telegram</button>
+          <button class="share-btn" id="copyBtn" onclick="copyLink()">🔗 Copy link</button>
+        </div>
+      </div>
+      
+      <div class="retake-section">
+        <button class="btn-restart" onclick="restart()">Take it again</button>
+        <div class="retake-hint">Try for your stepmum, mother-in-law, or grandma!</div>
+      </div>
+      
+      <div class="smolletters-footer">
+        made with love at <a href="index.html">smolletters</a>, for the foundry
+        <br>
+        <a class="ig" href="${INSTAGRAM_URL}" target="_blank">${INSTAGRAM_HANDLE}</a>
+      </div>
+    </div>
+  `;
+}
+
+function startQuiz() {
+  started = true;
+  currentQ = 0;
+  answers = [];
+  render();
+}
+
+function selectOption(type) {
+  answers.push(type);
+  currentQ++;
+  render();
+}
+
+function restart() {
+  started = false;
+  currentQ = 0;
+  answers = [];
+  window.scrollTo(0, 0);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
